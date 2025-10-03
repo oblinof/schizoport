@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Schizoport '97 - Glitch Generator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* General Retro/Win95 Aesthetic */
+        :root {
+            --win95-gray: #C0C0C0;
+            --win95-dark-gray: #808080;
+            --win95-black: #000000;
+            --win95-white: #FFFFFF;
+            --font-pixel: 'Press Start 2P', monospace; /* Used a classic monospace fallback */
+        }
+
+        body {
+            font-family: monospace;
+            background-color: #008080; /* Teal/Aqua background often seen in Win95 */
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* Simulating the Win95/Pixel Window */
+        .window-frame {
+            background-color: var(--win95-gray);
+            border-style: solid;
+            border-width: 3px;
+            border-color: var(--win95-white) var(--win95-dark-gray) var(--win95-dark-gray) var(--win95-white);
+            box-shadow: 2px 2px var(--win95-black);
+            padding: 4px;
+            max-width: 90%;
+            width: 800px;
+        }
+
+        /* Window Title Bar */
+        .title-bar {
+            background-color: #000080; /* Win95 blue title bar */
+            color: var(--win95-white);
+            font-weight: bold;
+            padding: 4px;
+            cursor: default;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--win95-black);
+            font-size: 14px;
+        }
+
+        /* Text Input/Slider Labels */
+        label {
+            display: block;
+            font-size: 10px;
+            font-weight: bold;
+            color: var(--win95-black);
+            margin-bottom: 2px;
+            text-shadow: 1px 1px var(--win95-white);
+            user-select: none;
+        }
+
+        /* Buttons (The Red Aberration Buttons) */
+        .btn-aberration {
+            background-color: #CC0000; /* Dark Red/Error Color */
+            color: var(--win95-white);
+            border: 3px outset #FF4D4D; /* Light Red Highlight */
+            padding: 8px 12px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-bottom: 8px;
+            transition: all 0.05s ease;
+            box-shadow: 2px 2px var(--win95-black);
+        }
+
+        .btn-aberration:active {
+            border: 3px inset #FF4D4D; /* Inset on click */
+            box-shadow: none;
+        }
+
+        /* Sliders */
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 10px;
+            background: #0000AA; /* Dark Blue track */
+            outline: none;
+            margin-bottom: 12px;
+            border: 1px solid var(--win95-black);
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 15px;
+            height: 15px;
+            background: #C0C0C0; /* Slider thumb - Win95 gray */
+            cursor: pointer;
+            border: 2px outset #FFFFFF;
+        }
+
+        /* Generation Window (CRT/Screen effect) */
+        .generation-window {
+            background-color: var(--win95-black);
+            border: 3px solid #CC0000; /* Red border for horror/error */
+            padding: 5px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 400px;
+            width: 100%;
+            overflow: hidden;
+            box-sizing: border-box;
+            position: relative;
+        }
+
+        .generation-window img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            image-rendering: pixelated; /* Ensure pixelation is respected */
+            filter: saturate(1.2) contrast(1.1); /* CRT/Glitch effect simulation */
+        }
+        
+        /* Subtitle Overlay Style */
+        #subtitle-overlay {
+            position: absolute;
+            bottom: 15px; 
+            left: 10px;
+            right: 10px;
+            color: #FFFF00; /* Bright yellow */
+            font-size: 16px;
+            font-weight: bold;
+            text-shadow: 2px 2px #000000;
+            text-align: center;
+            pointer-events: none; /* Allows clicks to pass through */
+            font-family: monospace;
+            z-index: 20;
+            line-height: 1.2;
+        }
+
+
+        /* Dialogue Box */
+        .dialogue-box {
+            background-color: var(--win95-black);
+            color: #00FF00; /* Green terminal text */
+            font-size: 14px;
+            padding: 10px;
+            margin-top: 10px;
+            height: 50px;
+            overflow: hidden;
+            border: 3px inset var(--win95-dark-gray);
+            font-family: var(--font-pixel);
+            letter-spacing: 0.5px;
+            line-height: 1.1;
+        }
+
+        .dialogue-box::before {
+            content: ">> ";
+            color: #FF00FF; /* Magenta prompt */
+        }
+
+        /* Loading Indicator Glitch */
+        @keyframes glitch {
+            0% { transform: translate(0); text-shadow: 2px 2px #ff0000, -2px -2px #00ff00; }
+            20% { transform: translate(-3px, 3px); text-shadow: 2px 2px #ff0000, -2px -2px #00ff00; }
+            40% { transform: translate(3px, -3px); text-shadow: 2px 2px #ff0000, -2px -2px #00ff00; }
+            60% { transform: translate(-3px, -3px); text-shadow: 2px 2px #ff0000, -2px -2px #00ff00; }
+            80% { transform: translate(3px, 3px); text-shadow: 2px 2px #ff0000, -2px -2px #00ff00; }
+            100% { transform: translate(0); text-shadow: 2px 2px #ff0000, -2px -2px #00ff00; }
+        }
+
+        #loading-message {
+            color: #FF00FF;
+            font-size: 18px;
+            font-weight: bold;
+            animation: glitch 0.3s infinite;
+            display: none;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 10;
+        }
+    </style>
+</head>
+<body>
+
+<div class="window-frame">
+    <div class="title-bar">
+        <span>✈ Schizoport '97 - Glitch Generator</span>
+        <div><span style="border: 2px outset white; padding: 0 4px; margin-right: 2px;">_</span> <span style="border: 2px outset white; padding: 0 4px;">X</span></div>
+    </div>
+
+    <div class="p-2 flex flex-col md:flex-row space-y-4 md:space-y-0 md:space-x-4">
+        <!-- Sliders Panel (Left/Top) -->
+        <div class="w-full md:w-1/3 p-2 bg-gray-400 border-2 border-dashed border-black">
+            <h2 class="text-xs font-bold mb-3 uppercase border-b border-black pb-1">Aberration Control</h2>
+            <div id="sliders-container">
+                <!-- Sliders will be dynamically added here -->
+            </div>
+        </div>
+
+        <!-- Generation Window & Controls (Right/Bottom) -->
+        <div class="w-full md:w-2/3 flex flex-col">
+            <!-- Image Window -->
+            <div class="generation-window flex-grow">
+                <div id="loading-message">...GENERATING... CRITICAL FAILURES...</div>
+                <img id="generated-image" src="https://placehold.co/500x400/000000/CC0000?text=SCHIZOPORT+LOADING+..." alt="AI Generated Image" style="image-rendering: pixelated;">
+                <!-- Subtitle Overlay -->
+                <div id="subtitle-overlay"></div>
+            </div>
+
+            <!-- Buttons and Dialogue -->
+            <div class="flex mt-2 space-x-4">
+                <!-- Buttons -->
+                <div class="flex flex-col space-y-2 w-1/3">
+                    <!-- The button is still useful for forcing generation at the start or after a pause -->
+                    <button id="generate-button" class="btn-aberration" onclick="generateAberration()">GENERATE_ABERRATION</button>
+                    <button id="save-button" class="btn-aberration" onclick="saveNightmare()" disabled>SAVE_NIGHTMARE</button>
+                </div>
+                <!-- Dialogue -->
+                <div class="dialogue-box flex-grow w-2/3" id="dialogue-box">
+                    S... SYSTEM INITIATED.... PLEASE, ADJUST THE HORROR PARAMETERS.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // --- Global Configuration ---
+    // IMAGE API (Imagen 3.0 - generates 401/403 if the key is not correctly injected at this endpoint)
+    const IMAGE_API_URL = "https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-002:predict";
+    
+    // TEXT API (Gemini 2.5 Flash - used to generate dialogue and subtitle phrases)
+    const TEXT_API_MODEL = "gemini-2.5-flash-preview-05-20";
+    const TEXT_API_URL = `https://generativelanguage.googleapis.com/v1beta/models/${TEXT_API_MODEL}:generateContent?key=`;
+    
+    const MAX_RETRIES = 5;
+
+    // Flag to prevent multiple simultaneous calls
+    let isGenerating = false; 
+
+    // --- Slider Definitions ---
+    const SLIDERS = [
+        { id: 'deformity', label: 'DEFORMITY', prompt_base: 'grotesque faces, asymmetrical anatomy, body horror, malformed' },
+        { id: 'glitching_a', label: 'GLITCHING (Data)', prompt_base: 'severe digital artifacting, block corruption, screen tearing' },
+        { id: 'bad_colors', label: 'BAD_COLORS', prompt_base: 'aggressively clashing neon colors, limited color palette, oversaturated' },
+        { id: 'scanlines_int', label: 'SCANLINES_INT', prompt_base: 'heavy visible CRT scanlines, flicker, grid pattern' },
+        { id: 'mutant_proportions', label: 'MUTANT_PROPORTIONS', prompt_base: 'disjointed proportions, elongated limbs, squashed perspectives' },
+        { id: 'tentacle_horror', label: 'TENTACLE_HORROR', prompt_base: 'covered in slimy tentacles, fleshy growths, disturbing biomass' },
+        { id: 'corrupt_texture', label: 'CORRUPT_TEXTURE', prompt_base: 'scrambled textures, corrupted materials, visible polygons' },
+        { id: 'vhs_fault', label: 'VHS FAULT', prompt_base: 'VHS tracking errors, fuzzy lines, ghosting, tape degradation' },
+        { id: 'digital_noise', label: 'DI..DIGITAL_NOISE', prompt_base: 'excessive static, grainy texture, random pixel noise' },
+        { id: 'visual_nightmare', label: 'VISUAL_NIGHTMARE', prompt_base: 'master of nightmare, extreme abstraction, unsettling atmosphere' }
+    ];
+
+    // Global variable to store the generated subtitle so it can be saved.
+    let currentSubtitle = ""; 
+
+    // --- UI and Slider Initialization ---
+    function initializeUI() {
+        const container = document.getElementById('sliders-container');
+        SLIDERS.forEach(slider => {
+            const div = document.createElement('div');
+            // Create the range input
+            const input = document.createElement('input');
+            input.type = 'range';
+            input.id = slider.id;
+            input.min = '0';
+            input.max = '100';
+            input.value = '50';
+            
+            // Add listener for automatic generation (debounce)
+            input.addEventListener('input', () => {
+                // Small debounce to avoid flooding with requests when moving the slider
+                clearTimeout(input.debounceTimer);
+                input.debounceTimer = setTimeout(generateAberration, 500); 
+            });
+
+            // Create the label
+            const label = document.createElement('label');
+            label.setAttribute('for', slider.id);
+            label.textContent = slider.label;
+
+            div.appendChild(label);
+            div.appendChild(input);
+            container.appendChild(div);
+        });
+    }
+
+    // --- State and UI Management ---
+    function setLoading(isLoading) {
+        isGenerating = isLoading;
+        document.getElementById('loading-message').style.display = isLoading ? 'block' : 'none';
+        document.getElementById('generate-button').disabled = isLoading;
+        // Only allow saving if not loading AND if the image is a data URL (already generated)
+        document.getElementById('save-button').disabled = isLoading || !document.getElementById('generated-image').src.startsWith('data:');
+        document.getElementById('generate-button').innerText = isLoading ? 'PROCESSING...' : 'GENERATE_ABERRATION';
+    }
+
+    /**
+     * Uses the Gemini API to generate a NEW horror dialogue quote in English.
+     */
+    async function generateNewQuote() {
+        // Instruction to generate a unique and more varied phrase (increasing word limit)
+        const userQuery = `Generate a single sentence, maximum 15 words, that sounds like a transmission from a corrupt airport operating system (Win95/DOS style). It should be cryptic, related to body or existential horror, and use signs like '....' or '/' to simulate failures.`;
+        
+        const payload = {
+            contents: [{ parts: [{ text: userQuery }] }],
+            systemInstruction: {
+                parts: [{ text: "Act as an AI entity from an airport that has gone insane. Generate only the sentence, without titles or explanations, in English." }]
+            },
+        };
+
+        const quoteBox = document.getElementById('dialogue-box');
+        quoteBox.innerHTML = "LOADING NEW TRANSMISSION....";
+
+        try {
+            const response = await fetchWithRetry(TEXT_API_URL, payload, 3); 
+            
+            const candidate = response?.candidates?.[0];
+            let quote = "CONNECTION ERROR.... REBOOTING TERMINAL....";
+
+            if (candidate && candidate.content?.parts?.[0]?.text) {
+                // Remove possible quotes or asterisks that the model sometimes adds
+                quote = candidate.content.parts[0].text.trim().replace(/['"*\s]+$/, '');
+            }
+
+            // Format the quote for the two-line style of the dialogue box
+            const splitIndex = quote.indexOf('....') !== -1 ? quote.indexOf('....') + 4 : Math.floor(quote.length / 2);
+            const line1 = quote.substring(0, splitIndex).trim();
+            const line2 = quote.substring(splitIndex).trim();
+
+            quoteBox.innerHTML = `${line1}<br>${line2}`;
+        } catch (error) {
+            console.error("Error generating quote:", error);
+            quoteBox.innerHTML = 'FAILURE IN DIALOGUE MODULE.<br>CODE 0x404.';
+        }
+    }
+
+    /**
+     * Uses the Gemini API to generate a NEW visual subtitle in English.
+     */
+    async function generateNewSubtitle() {
+        const prompt_description = buildPrompt().substring(0, 100); // We use part of the image prompt for context.
+        const userQuery = `Generate a single, short, cryptic, and impactful English subtitle (like a horror movie text overlay) based on the current scene theme: ${prompt_description}. Maximum 8 words.`;
+
+        const payload = {
+            contents: [{ parts: [{ text: userQuery }] }],
+            systemInstruction: {
+                parts: [{ text: "You are a cryptic, low-budget 90s VHS error message generator. Output only the subtitle text, in all caps, without punctuation." }]
+            },
+        };
+        
+        try {
+            const response = await fetchWithRetry(TEXT_API_URL, payload, 3);
+            const candidate = response?.candidates?.[0];
+            let subtitle = "SUBTITLE.ERROR";
+
+            if (candidate && candidate.content?.parts?.[0]?.text) {
+                // Ensure uppercase and remove any trailing punctuation
+                subtitle = candidate.content.parts[0].text.trim().toUpperCase().replace(/[.,!?:;*]+$/, '');
+            }
+            
+            currentSubtitle = subtitle;
+            return subtitle;
+        } catch (error) {
+            console.error("Error generating subtitle:", error);
+            currentSubtitle = "FAILURE TO TRANSLATE REALITY";
+            return currentSubtitle;
+        }
+    }
+
+
+    // --- Converting Sliders to Prompt ---
+    function buildPrompt() {
+        // Base prompt that defines the scene and the retro/glitch style
+        const base_prompt = "airport scene, retro-futuristic, low-resolution, low quality, early 90s anime OVA screenshot, glitch art, digital corruption, high noise, visible scanlines, low quality texture mapping, CRT screen effect, corrupted data, vhs still";
+        let modifier_prompt = "";
+
+        SLIDERS.forEach(slider => {
+            const value = parseInt(document.getElementById(slider.id).value);
+            
+            // We only apply the modifier if the slider is significantly high (>= 60)
+            if (value >= 60) {
+                // We add the slider's term with a strong weight to modulate the intensity.
+                modifier_prompt += ` ${slider.prompt_base} with strong weighting,`;
+            }
+            // Values below 60 are considered neutral and are omitted to avoid conflicts in the prompt.
+        });
+
+        // Final prompt. The aspect ratio is included for Imagen 3.0
+        return `${base_prompt}, ${modifier_prompt.trim()} --ar 4:3`;
+    }
+
+    // --- API Call with Exponential Backoff ---
+    async function fetchWithRetry(url, payload, retries) {
+        try {
+            const response = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            if (!response.ok) {
+                 if (response.status === 401 || response.status === 403) {
+                     throw new Error(`Authentication Error (401/403). The API key is empty or invalid. Make sure to run the application in the correct environment.`);
+                 }
+                if (response.status === 429 && retries > 0) {
+                    const delay = Math.pow(2, MAX_RETRIES - retries) * 1000;
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                    return fetchWithRetry(url, payload, retries - 1);
+                }
+                // Try to read the body to get more details of the HTTP error
+                let errorBody = await response.text();
+                throw new Error(`HTTP Error: ${response.status}. Detail: ${errorBody.substring(0, 50)}...`);
+            }
+            return response.json();
+
+        } catch (error) {
+            // We don't log retry errors, only the final or authentication error.
+            if (retries === 0 || error.message.includes("401") || error.message.includes("403")) {
+                console.error("Final or authentication error:", error);
+            }
+            
+            if (retries > 0 && !(error.message.includes("401") || error.message.includes("403"))) {
+                const delay = Math.pow(2, MAX_RETRIES - retries) * 1000;
+                await new Promise(resolve => setTimeout(resolve, delay));
+                return fetchWithRetry(url, payload, retries - 1);
+            }
+            // If the error is 401/403 or if retries are exhausted
+            throw error;
+        }
+    }
+
+    // --- Main Generation Function ---
+    async function generateAberration() {
+        if (isGenerating) {
+            // Avoid starting a new generation if one is already in progress (useful for slider debounce)
+            return; 
+        }
+
+        setLoading(true);
+        document.getElementById('save-button').disabled = true;
+        document.getElementById('subtitle-overlay').textContent = ""; // Clear subtitle during loading
+        
+        // 1. Generate the new dialogue quote (Asynchronous, but doesn't block the image)
+        generateNewQuote();
+
+        // 2. Generate the image and subtitle
+        const prompt = buildPrompt();
+        console.log("Generated prompt:", prompt);
+
+        // Payload for imagen-3.0-generate-002
+        const payload = { 
+            instances: [{ prompt: prompt }], 
+            parameters: { "sampleCount": 1 } 
+        };
+
+        try {
+            const imagePromise = fetchWithRetry(IMAGE_API_URL, payload, MAX_RETRIES);
+            const subtitlePromise = generateNewSubtitle();
+
+            const [result, subtitle] = await Promise.all([imagePromise, subtitlePromise]);
+
+            // Extracting base64 data for imagen-3.0-generate-002
+            const base64Data = result?.predictions?.[0]?.bytesBase64Encoded;
+            
+            if (base64Data) {
+                const imageUrl = `data:image/png;base64,${base64Data}`;
+                document.getElementById('generated-image').src = imageUrl;
+                
+                // --- Subtitle: Display on screen ---
+                document.getElementById('subtitle-overlay').textContent = subtitle;
+                // -------------------------------------
+
+                document.getElementById('save-button').disabled = false;
+            } else {
+                // Handling response without Base64 data
+                console.error("DEBUG: Image generation failed or returned an empty/unexpected format.", result);
+                document.getElementById('dialogue-box').innerHTML = "CRITICAL ERROR: NO IMAGE DATA RECEIVED.<br>SERVER FAILED INTERNALLY.";
+                document.getElementById('generated-image').src = "https://placehold.co/500x400/800000/FFFFFF?text=SERVER+NULL+RESPONSE";
+                document.getElementById('subtitle-overlay').textContent = "DATA ERROR - NO SUBTITLE";
+            }
+        } catch (error) {
+            console.error("Final error:", error.message);
+            
+            let errorMessage = error.message;
+            if (errorMessage.includes("Authentication Error")) {
+                document.getElementById('dialogue-box').innerHTML = 'CRITICAL FAILURE.<br>INVALID API KEY (401/403).';
+                console.error("DEBUG: Generation failed. This usually indicates that the API key was not loaded correctly in the execution environment.");
+            } else if (errorMessage.includes("HTTP Error")) {
+                 document.getElementById('dialogue-box').innerHTML = `NETWORK FAILURE: ${errorMessage.substring(0, 40)}...<br>RETRY MANUALLY.`;
+            } else {
+                 document.getElementById('dialogue-box').innerHTML = `CONNECTION FAILURE: ${error.message.substring(0, 50)}...<br>RESTARTING PROTOCOLS.`;
+            }
+
+            document.getElementById('generated-image').src = "https://placehold.co/500x400/800000/FFFFFF?text=SYSTEM+FAILURE";
+            document.getElementById('subtitle-overlay').textContent = "CONNECTION ERROR - CHECK LOG";
+        } finally {
+            setLoading(false);
+        }
+    }
+
+    // --- Function to Save the Image WITH SUBTITLE ---
+    function saveNightmare() {
+        const imageElement = document.getElementById('generated-image');
+        const dataUrl = imageElement.src;
+        const subtitleText = currentSubtitle; // Use the updated global variable
+
+        if (!dataUrl.startsWith('data:')) {
+            document.getElementById('dialogue-box').innerHTML = "IMAGE NOT VALID FOR DOWNLOAD.<br>GENERATE AN ERROR FIRST.";
+            return;
+        }
+
+        // 1. Create a temporary Image element to measure and draw
+        const img = new Image();
+        img.crossOrigin = "anonymous"; // Necessary for CORS if the image were external, though it's a data URL here
+        img.onload = function() {
+            // 2. Create a hidden Canvas
+            const canvas = document.createElement('canvas');
+            canvas.width = img.width;
+            canvas.height = img.height;
+            const ctx = canvas.getContext('2d');
+
+            // 3. Draw the image
+            ctx.drawImage(img, 0, 0);
+
+            // 4. Draw the Subtitle (only if it exists)
+            if (subtitleText) {
+                const fontSize = canvas.height * 0.05; // 5% of height
+                const paddingBottom = canvas.height * 0.05; // 5% of height for margin
+                const textX = canvas.width / 2;
+                const textY = canvas.height - paddingBottom;
+                
+                // Text configuration (similar to VHS style)
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'bottom';
+                ctx.font = `${fontSize}px monospace`; // Use monospace
+
+                // Draw the black outline/shadow
+                ctx.strokeStyle = 'black'; 
+                ctx.lineWidth = fontSize * 0.15; // Thicker border to simulate shadow/outline
+                ctx.strokeText(subtitleText.toUpperCase(), textX, textY);
+
+                // Draw the yellow text
+                ctx.fillStyle = '#FFFF00'; // Subtitle color (Yellow)
+                ctx.fillText(subtitleText.toUpperCase(), textX, textY);
+            }
+
+            // 5. Download the Canvas as a PNG
+            const finalDataUrl = canvas.toDataURL('image/png');
+            const link = document.createElement('a');
+            link.href = finalDataUrl;
+            link.download = `Aberration_Subtitled_${new Date().toISOString()}.png`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        };
+        img.src = dataUrl;
+    }
+
+    // --- Execution on page load ---
+    window.onload = () => {
+        initializeUI();
+        // Initial call to generate the image, dialogue, and subtitle with default settings
+        generateAberration(); 
+    };
+</script>
+
+</body>
+</html>
